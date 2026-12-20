@@ -1,0 +1,92 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+
+    // غيّر هذا المعرّف إلى UID حسابك بعد أول تسجيل دخول (Authentication ← Users)
+    function isAdmin() { return request.auth != null && request.auth.uid == 'ADMIN_UID_HERE'; }
+    function signedIn() { return request.auth != null; }
+    function me() { return request.auth.uid; }
+
+    // أسماء المستخدمين: لكل اسم صاحب واحد فقط
+    match /usernames/{name} {
+      allow get: if true;
+      allow list: if signedIn() && request.query.limit <= 10;
+      allow create: if signedIn() && request.resource.data.uid == me()
+        && name.matches('^[a-z0-9_.]{3,20}$');
+      allow delete: if signedIn() && resource.data.uid == me();
+    }
+
+    // الملف العام (يظهر للآخرين بحسب إعدادات الخصوصية)
+    match /users/{uid} {
+      allow read: if signedIn();
+      allow create, update: if signedIn() && me() == uid
+        && request.resource.data.keys().hasOnly(['name','username','age','points','streak','trainDays','showStreak','showDays','showBoard','allowStrangers','updatedAt'])
+        && (request.resource.data.allowStrangers == false || request.resource.data.age >= 18)
+        && request.resource.data.name.size() <= 30;
+      allow delete: if signedIn() && me() == uid;
+
+      // البيانات الخاصة: الوزن والقياسات والتمارين. صاحبها فقط
+      match /private/{doc} {
+        allow read, write: if signedIn() && me() == uid;
+      }
+    }
+
+    // الصداقة: المعرّف = uid الأصغر + "_" + uid الأكبر
+    match /friendships/{pair} {
+      allow read: if signedIn() && me() in resource.data.members;
+      allow create: if signedIn() && me() in request.resource.data.members
+        && request.resource.data.members.size() == 2
+        && request.resource.data.requester == me()
+        && request.resource.data.status == 'pending';
+      allow update: if signedIn() && me() in resource.data.members
+        && resource.data.requester != me()
+        && request.resource.data.status == 'accepted';
+      allow delete: if signedIn() && me() in resource.data.members;
+    }
+
+    // المحادثات: dm أو group أو support
+    match /chats/{chatId} {
+      allow read: if signedIn() && (me() in resource.data.members || isAdmin());
+      allow create: if signedIn() && me() in request.resource.data.members
+        && request.resource.data.members.size() <= 20
+        && request.resource.data.type in ['dm','group','support']
+        && request.resource.data.name.size() <= 30
+        && (request.resource.data.type != 'group' || request.resource.data.admin == me());
+      allow update: if signedIn() && (me() in resource.data.members || isAdmin())
+        && (resource.data.admin == me()
+            || request.resource.data.diff(resource.data).affectedKeys().hasOnly(['last','updatedAt','members']));
+      allow delete: if signedIn() && resource.data.admin == me();
+
+      match /messages/{mid} {
+        function chat() { return get(/databases/$(db)/documents/chats/$(chatId)).data; }
+        function areFriends() {
+          let other = chat().members.removeAll([me()])[0];
+          let pair = me() < other ? me() + '_' + other : other + '_' + me();
+          return exists(/databases/$(db)/documents/friendships/$(pair))
+            && get(/databases/$(db)/documents/friendships/$(pair)).data.status == 'accepted';
+        }
+        function strangersOk() {
+          let other = chat().members.removeAll([me()])[0];
+          return get(/databases/$(db)/documents/users/$(other)).data.allowStrangers == true;
+        }
+        function canTalk() {
+          return chat().type == 'group' || chat().type == 'support' || areFriends() || strangersOk();
+        }
+        allow read: if signedIn() && (me() in chat().members || isAdmin());
+        allow create: if signedIn()
+          && (me() in chat().members || (isAdmin() && chat().type == 'support'))
+          && request.resource.data.from == me()
+          && request.resource.data.text is string
+          && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 500
+          && (isAdmin() || canTalk());
+        allow delete: if signedIn() && (resource.data.from == me() || chat().admin == me() || me() in chat().mods);
+      }
+    }
+
+    // البلاغات: الإضافة للجميع، والقراءة لك أنت فقط
+    match /reports/{id} {
+      allow create: if signedIn() && request.resource.data.by == me();
+      allow read: if isAdmin();
+    }
+  }
+}

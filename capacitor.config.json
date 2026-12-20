@@ -1,0 +1,6 @@
+{
+  "appId": "com.xforma.app",
+  "appName": "XForma",
+  "webDir": "docs/app",
+  "android": { "backgroundColor": "#12362F" }
+}
