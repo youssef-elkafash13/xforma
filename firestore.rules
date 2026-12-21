@@ -3,7 +3,7 @@ service cloud.firestore {
   match /databases/{db}/documents {
 
     // غيّر هذا المعرّف إلى UID حسابك بعد أول تسجيل دخول (Authentication ← Users)
-    function isAdmin() { return request.auth != null && request.auth.uid == 'ADMIN_UID_HERE'; }
+    function isAdmin() { return request.auth != null && request.auth.uid == 'LZPDYElaZpa4az4dLIvoZ0jiNNr1'; }
     function signedIn() { return request.auth != null; }
     function me() { return request.auth.uid; }
 

@@ -8,5 +8,5 @@ export default {
   appId: "1:513565008372:web:2e461ec99f6c5bf43119a1",
   measurementId: "G-RH65YEVJ0P",
   // معرّف حسابك (User UID) لاستقبال رسائل "تواصل معنا". ألصقه بعد أول تسجيل دخول.
-  adminUid: "PASTE_ADMIN_UID"
+  adminUid: "LZPDYElaZpa4az4dLIvoZ0jiNNr1"
 };
