@@ -1,6 +1,6 @@
 import cfg from './firebase-config.js';
 const V = '10.12.2', B = `https://www.gstatic.com/firebasejs/${V}/`;
-const Cloud = { ready: false, user: null };
+const Cloud = { ready: false, user: null, adminUid: cfg && cfg.adminUid };
 window.Cloud = Cloud;
 const OK = cfg && cfg.apiKey && !String(cfg.apiKey).startsWith('PASTE');
 
@@ -73,7 +73,8 @@ if (OK) {
     /* المحادثات */
     Cloud.openDM = async other => {
       const id = pairId(uid(), other), r = F.doc(db, 'chats', id);
-      try { await F.setDoc(r, { type: 'dm', members: [uid(), other].sort(), name: '', admin: '', mods: [], last: '', updatedAt: Date.now() }); } catch (e) { /* موجودة */ }
+      try { if ((await F.getDoc(r)).exists()) return id; } catch (e) { /* غير موجودة بعد */ }
+      await F.setDoc(r, { type: 'dm', members: [uid(), other].sort(), name: '', admin: '', mods: [], last: '', updatedAt: Date.now() });
       return id;
     };
     Cloud.createGroup = async (name, members) => {
@@ -83,9 +84,12 @@ if (OK) {
     };
     Cloud.openSupport = async adminUid => {
       const id = 'support_' + uid(), r = F.doc(db, 'chats', id);
-      try { await F.setDoc(r, { type: 'support', members: [uid(), adminUid], name: 'X Support', admin: adminUid, mods: [], last: '', updatedAt: Date.now() }); } catch (e) {}
+      try { if ((await F.getDoc(r)).exists()) return id; } catch (e) { /* غير موجودة بعد */ }
+      await F.setDoc(r, { type: 'support', members: [uid(), adminUid], name: 'X Support', admin: adminUid, mods: [], last: '', updatedAt: Date.now() });
       return id;
     };
+    Cloud.updateChat = (id, patch) => F.updateDoc(F.doc(db, 'chats', id), { ...patch, updatedAt: Date.now() });
+    Cloud.deleteChat = id => F.deleteDoc(F.doc(db, 'chats', id));
     Cloud.chats = cb => F.onSnapshot(F.query(F.collection(db, 'chats'), F.where('members', 'array-contains', uid())), s => cb(s.docs.map(d => ({ id: d.id, ...d.data() }))));
     Cloud.messages = (id, cb) => F.onSnapshot(F.query(F.collection(db, 'chats', id, 'messages'), F.orderBy('at'), F.limitToLast(100)), s => cb(s.docs.map(d => ({ id: d.id, ...d.data() }))));
     Cloud.send = async (id, text) => {

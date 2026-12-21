@@ -1,0 +1,101 @@
+/* ==============================================================
+   التنسيق (CSS)
+
+   المحتويات:
+   1. الألوان والخطوط والتخطيط والأزرار
+   2. الشريط السفلي والنوافذ والرسائل والمحادثة وشريط الأيام
+   3. الحركات العامة والاحتفال
+   4. حركة شاشة البداية
+   5. خريطة الجسم والعضلات والأعصاب
+   ============================================================== */
+
+/* ==============================================================
+   1. الألوان والخطوط والتخطيط والأزرار
+   ============================================================== */
+
+html{background:#F7F3EC}
+/* phone app: one column, bottom tabs */
+:root{--bg:#F7F3EC;--card:#FFFFFF;--ink:#12362F;--mut:#55706A;--mint:#7FD6B3;--mintink:#1B6B52;--peach:#FFAE8A;--peachink:#B4532B;--line:#DCD6CB;--soft:#EAF6F0}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0C231F;--card:#12362F;--ink:#F7F3EC;--mut:#A6C2BA;--mint:#7FD6B3;--mintink:#7FD6B3;--peach:#FFAE8A;--peachink:#FFAE8A;--line:#2A5047;--soft:#1A443B;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0C231F;--card:#12362F;--ink:#F7F3EC;--mut:#A6C2BA;--mint:#7FD6B3;--mintink:#7FD6B3;--peach:#FFAE8A;--peachink:#FFAE8A;--line:#2A5047;--soft:#1A443B;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.7 Cairo,Outfit,sans-serif;overflow:hidden}
+#app{max-width:440px;margin:auto;height:100%;display:flex;flex-direction:column;position:relative;overflow:hidden}
+#view{flex:1;overflow-y:auto;overflow-x:hidden;padding-block:14px 28px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1{font-size:24px;margin:0;line-height:1.5}h2{font-size:17px;margin:20px 0 8px}
+.mut{color:var(--mut);font-size:13px}
+.card{background:var(--card);border-radius:22px;padding:16px;margin-top:12px;border:1.5px solid var(--line)}
+.row{display:flex;align-items:center;gap:10px}.row>.grow{flex:1;min-width:0}.wrap{flex-wrap:wrap}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:1.5px solid var(--line);background:transparent;border-radius:16px;padding:8px 14px;min-height:42px;transition:transform .18s cubic-bezier(.3,1.7,.5,1),background .25s}
+button:active{transform:scale(.94)}
+button:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-visible{outline:2.5px solid var(--peach);outline-offset:2px}
+.pri{background:var(--mint);border-color:var(--mint);color:#0C231F;font-weight:800}
+.wide{width:100%;margin-top:12px}
+.on{background:var(--soft);border-color:var(--mint)}
+input,select{width:100%;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:10px 14px;margin-top:8px}
+
+/* ==============================================================
+   2. الشريط السفلي والنوافذ والرسائل والمحادثة وشريط الأيام
+   ============================================================== */
+
+nav{display:grid;grid-template-columns:repeat(5,1fr);border-top:1.5px solid var(--line);background:var(--card);padding:6px 4px}
+nav button{border:0;padding:4px 0;font-size:11px;display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--mut)}
+nav button.on{color:var(--ink);background:var(--soft)}
+nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+nav button.on svg{animation:pop .45s}
+.overlay{position:absolute;inset:0;background:var(--bg);z-index:20;display:flex;flex-direction:column;padding:24px;overflow-y:auto;transition:opacity .4s}
+.center{justify-content:safe center;align-items:center;text-align:center}
+#fab{position:absolute;left:18px;bottom:88px;width:58px;height:58px;border-radius:20px;display:grid;place-items:center;z-index:5;animation:pop .45s}
+#fab[hidden]{display:none}
+#toast{position:absolute;bottom:86px;left:16px;right:16px;background:var(--ink);color:var(--bg);border-radius:16px;padding:10px 16px;text-align:center;z-index:50;opacity:0;transform:translateY(14px);pointer-events:none;transition:.3s}
+#toast.show{opacity:1;transform:none}
+.big{font:700 42px/1.2 Outfit,sans-serif;font-variant-numeric:tabular-nums}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.days i{aspect-ratio:1;border-radius:10px;border:1.5px solid var(--line);font-style:normal;font-size:11px;display:grid;place-items:center}
+.days i.d{background:var(--mint);border-color:var(--mint);color:#0C231F}.days i.z{border-style:dashed;border-color:var(--peach)}
+.bub{max-width:78%;padding:8px 14px;border-radius:18px;background:var(--card);border:1.5px solid var(--line);margin-top:8px;width:fit-content;animation:rise .3s both;overflow-wrap:anywhere}
+.bub.me{background:var(--mint);color:#0C231F;margin-inline-start:auto;border-color:var(--mint)}
+.line{stroke-dasharray:600;animation:draw 1.1s ease both}
+.av{width:44px;height:44px;border-radius:50%;border:2px solid var(--mint);display:grid;place-items:center;font-weight:800;flex:none}
+
+/* ==============================================================
+   3. الحركات العامة والاحتفال
+   ============================================================== */
+
+.enter>*{animation:rise .45s cubic-bezier(.2,.9,.3,1) both}
+.enter>:nth-child(2){animation-delay:.05s}.enter>:nth-child(3){animation-delay:.1s}.enter>:nth-child(4){animation-delay:.15s}.enter>:nth-child(n+5){animation-delay:.2s}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes pop{40%{transform:scale(1.25)}}
+@keyframes flame{50%{transform:scale(1.08) rotate(-3deg)}}
+@keyframes fall{to{transform:translateY(105vh) rotate(540deg)}}
+@keyframes draw{from{stroke-dashoffset:600}to{stroke-dashoffset:0}}
+.confetti{position:fixed;top:-12px;width:8px;height:14px;border-radius:4px;z-index:45;animation:fall 1.8s ease-in forwards;pointer-events:none}
+.flame{animation:flame 1.8s ease-in-out infinite;transform-origin:50% 90%}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ==============================================================
+   4. حركة شاشة البداية
+   ============================================================== */
+
+#splash{background:#12362F;color:#F7F3EC;z-index:40;font-family:Outfit,sans-serif}
+#splash .a1,#splash .a2{transform-origin:110px 118px;animation:open .9s .35s cubic-bezier(.2,.9,.3,1.25) both}
+#splash .a1{--r:41.6deg}#splash .a2{--r:-41.6deg}
+#splash .h{animation:hop .95s 1.25s both}
+#splash .n{animation:rise .6s 2.3s both}#splash .n2{animation:rise .6s 2.7s both}#splash .b{animation:rise .6s 3.1s both}
+@keyframes open{from{transform:rotate(var(--r))}to{transform:none}}
+@keyframes hop{0%{opacity:0;transform:translateY(-70px)}12%{opacity:1}50%{transform:translateY(0)}66%{transform:translateY(-14px)}82%{transform:translateY(0)}91%{transform:translateY(-4px)}100%{transform:none}}
+
+/* ==============================================================
+   5. خريطة الجسم والعضلات والأعصاب
+   ============================================================== */
+
+.stage{touch-action:pan-y;cursor:grab;transition:transform .2s ease,opacity .2s;display:block;margin:auto;max-width:100%}
+.stage.turn{transform:scaleX(.08);opacity:.4}
+.mus{fill:var(--soft);stroke:var(--mintink);stroke-width:1.6;cursor:pointer;transition:fill .35s}
+.mus.sel{fill:var(--peach);stroke:var(--peachink)}
+.fib{fill:none;stroke:var(--mintink);stroke-width:.6;opacity:.5;pointer-events:none}
+.body,.mus,.fib,.nrv path,.nrv circle{vector-effect:non-scaling-stroke}
+.nrv path{fill:none;stroke:var(--peachink);stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round;opacity:.8;stroke-dasharray:none}.nrv circle{fill:var(--card);stroke:var(--peachink);stroke-width:1.3}
+.body{fill:var(--card);stroke:var(--ink);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}

@@ -54,7 +54,10 @@ service cloud.firestore {
         && (request.resource.data.type != 'group' || request.resource.data.admin == me());
       allow update: if signedIn() && (me() in resource.data.members || isAdmin())
         && (resource.data.admin == me()
-            || request.resource.data.diff(resource.data).affectedKeys().hasOnly(['last','updatedAt','members']));
+            || request.resource.data.diff(resource.data).affectedKeys().hasOnly(['last','updatedAt'])
+            || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['members','updatedAt'])
+                && !(me() in request.resource.data.members)
+                && resource.data.members.hasAll(request.resource.data.members)));
       allow delete: if signedIn() && resource.data.admin == me();
 
       match /messages/{mid} {
