@@ -8,6 +8,9 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
+      KEYSTORE_PASS: ${{ secrets.KEYSTORE_PASS }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -19,15 +22,38 @@ jobs:
           java-version: 17
       - run: npm install
       - run: npx cap add android
+      - name: Android permissions (notifications)
+        run: |
+          M=android/app/src/main/AndroidManifest.xml
+          for P in POST_NOTIFICATIONS SCHEDULE_EXACT_ALARM RECEIVE_BOOT_COMPLETED VIBRATE; do
+            grep -q "android.permission.$P" $M || sed -i "s#<application#<uses-permission android:name=\"android.permission.$P\" />\n    <application#" $M
+          done
+          grep -n "uses-permission" $M
+      - name: Stamp build version
+        run: |
+          V=$(date +%s)
+          echo "BUILD_VER=$V" >> $GITHUB_ENV
+          echo "window.APP_VER=$V;" > docs/app/ver.js
       - name: Generate icons
         continue-on-error: true
         run: npx @capacitor/assets generate --android
       - run: npx cap sync android
-      - name: Build debug APK
+      - name: Build APK
         working-directory: android
-        run: ./gradlew assembleDebug
-      - name: Rename APK
-        run: cp android/app/build/outputs/apk/debug/app-debug.apk XForma.apk
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then ./gradlew assembleRelease; else ./gradlew assembleDebug; fi
+      - name: Sign APK
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > release.jks
+            BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
+            $BT/zipalign -f -p 4 android/app/build/outputs/apk/release/app-release-unsigned.apk aligned.apk
+            $BT/apksigner sign --ks release.jks --ks-key-alias xforma --ks-pass env:KEYSTORE_PASS --key-pass env:KEYSTORE_PASS --out XForma.apk aligned.apk
+            $BT/apksigner verify --print-certs XForma.apk | head -3
+            rm -f release.jks
+          else
+            cp android/app/build/outputs/apk/debug/app-debug.apk XForma.apk
+          fi
       - name: Publish to Releases
         uses: ncipollo/release-action@v1
         with:
@@ -37,4 +63,4 @@ jobs:
           allowUpdates: true
           removeArtifacts: true
           replacesArtifacts: true
-          body: أحدث نسخة من XForma لأندرويد.
+          body: "أحدث نسخة من XForma لأندرويد. ver:${{ env.BUILD_VER }}"

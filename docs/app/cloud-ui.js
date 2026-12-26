@@ -92,3 +92,30 @@ Object.assign(A,{
  back:v=>{stopChat();AD.back(v)},tab:v=>{stopChat();AD.tab(v)},
  logout:()=>{stopChat();stopCloud();AD.logout()}
 });
+
+
+/* ==============================================================
+   2. حذف الحساب ولوحة البلاغات للأدمن
+   ============================================================== */
+async function loadReports(){const el=$('#rep');if(!el)return;
+ try{const l=await Cloud.reports();
+  if(!l.length){el.innerHTML=`<div class="card mut">${t('لا توجد بلاغات.','No reports.')}</div>`;return}
+  const rows=await Promise.all(l.map(async r=>{let m=null;try{m=await Cloud.reportMessage(r)}catch(e){}
+   const who=r.chatId.startsWith('user:')?r.chatId.slice(5):(m&&m.from)||'';
+   return `<div class="card"><div class="mut" style="font-size:12px">${new Date(r.at).toLocaleString()}</div>
+    <div>${r.chatId.startsWith('user:')?t('بلاغ عن مستخدم','User report'):m?esc(m.text):t('الرسالة محذوفة','Message already removed')}</div>
+    <div class="mut" dir="ltr" style="font-size:11px">${esc(who)}</div>
+    <div class="row" style="flex-wrap:wrap;gap:6px;margin-top:8px">
+    ${m?`<button data-a="rdel" data-v="${esc(r.id)}|${esc(r.chatId)}|${esc(r.messageId)}">${t('حذف الرسالة','Delete message')}</button>`:''}
+    ${who?`<button data-a="rban" data-v="${esc(who)}|${esc(r.id)}">${t('حظر المستخدم','Ban user')}</button>`:''}
+    <button data-a="rok" data-v="${esc(r.id)}">${t('تجاهل','Dismiss')}</button></div></div>`}));
+  el.innerHTML=rows.join('')}catch(e){el.innerHTML=`<div class="card mut">${t('تعذّر تحميل البلاغات.','Could not load reports.')}</div>`}}
+Object.assign(A,{
+ rok:v=>Cloud.dismissReport(v).then(loadReports).catch(e=>toast(cerr(e))),
+ rdel:v=>{const [r,c,m]=v.split('|');Cloud.adminDeleteMessage(c,m).then(()=>Cloud.dismissReport(r)).then(loadReports).catch(e=>toast(cerr(e)))},
+ rban:v=>{const [u,r]=v.split('|');Cloud.ban(u).then(()=>Cloud.dismissReport(r)).then(()=>{toast(t('تم الحظر','Banned'));loadReports()}).catch(e=>toast(cerr(e)))},
+ delacc:()=>{const pw=Cloud.provider()==='password';sheet(`<h1>${t('حذف الحساب نهائيًا','Delete account permanently')}</h1><div class="card">${t('سيتم حذف حسابك وبياناتك ورسائلك وصداقاتك ولا يمكن التراجع عن ذلك.','Your account, data, messages and friendships will be deleted. This cannot be undone.')}</div>${pw?`<input id="dpass" type="password" autocomplete="current-password" placeholder="${t('كلمة المرور للتأكيد','Password to confirm')}" aria-label="password">`:''}<button class="pri wide" style="background:#e5484d;color:#fff" data-a="delgo">${t('حذف نهائي','Delete forever')}</button><button class="wide" data-a="disc">${t('إلغاء','Cancel')}</button>`)},
+ delgo:async()=>{const pw=Cloud.provider()==='password',p=pw?($('#dpass')||{}).value:'';if(pw&&!p)return toast(t('اكتب كلمة المرور','Enter your password'));
+  try{toast(t('جارٍ الحذف…','Deleting…'));stopChat();stopCloud();await Cloud.deleteAccount(p);const l=S.lang;S=fresh();S.lang=l;save();tab='home';sub=null;auth('login');toast(t('تم حذف حسابك','Your account was deleted'))}
+  catch(e){startCloud();toast(/wrong-password|invalid-credential/.test(e&&e.code||'')?t('كلمة المرور غير صحيحة','Wrong password'):cerr(e))}}
+});

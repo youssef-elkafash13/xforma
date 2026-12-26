@@ -50,7 +50,7 @@ if (OK) {
       timer = setTimeout(() => {
         const k = Object.keys(S.logs || {});
         F.setDoc(F.doc(db, 'users', uid()), { name: S.name || S.user, username: S.user, age: +S.age || 18, points: S.points || 0, streak: S.streakNow || 0, trainDays: k.length, showStreak: !!S.priv.streak, showDays: !!S.priv.days, showBoard: !!S.priv.board, allowStrangers: +S.age >= 18 && !!S.priv.strangers, updatedAt: Date.now() }).catch(() => {});
-        F.setDoc(F.doc(db, 'users', uid(), 'private', 'data'), { json: JSON.stringify({ weight: S.weight, height: S.height, goal: S.goal, days: S.days, level: S.level, logs: S.logs, frozen: S.frozen, pr: S.pr, w: S.w, meas: S.meas, swaps: S.swaps, hidden: S.hidden, rest: S.rest, fat: S.fat, smm: S.smm }) }).catch(() => {});
+        F.setDoc(F.doc(db, 'users', uid(), 'private', 'data'), { json: JSON.stringify({ weight: S.weight, height: S.height, goal: S.goal, days: S.days, level: S.level, logs: S.logs, frozen: S.frozen, pr: S.pr, w: S.w, meas: S.meas, swaps: S.swaps, hidden: S.hidden, rest: S.rest, fat: S.fat, smm: S.smm, hist: S.hist, unit: S.unit, custom: S.custom, csex: S.csex, cact: S.cact }) }).catch(() => {});
       }, 3000);
     };
     Cloud.pull = async () => {
@@ -98,6 +98,46 @@ if (OK) {
     };
     Cloud.deleteMessage = (id, m) => F.deleteDoc(F.doc(db, 'chats', id, 'messages', m));
     Cloud.report = (chatId, messageId, reason) => F.addDoc(F.collection(db, 'reports'), { by: uid(), chatId, messageId: messageId || '', reason: reason || '', at: Date.now() });
+
+    /* حذف الحساب نهائيًا: يحتاج تأكيد الهوية ثم يحذف كل بياناتك */
+    Cloud.provider = () => { const u = auth.currentUser; return u && u.providerData[0] ? u.providerData[0].providerId : ''; };
+    Cloud.deleteAccount = async pass => {
+      const u = auth.currentUser; if (!u) throw { code: 'auth/no-user' };
+      if (Cloud.provider() === 'password') await A.reauthenticateWithCredential(u, A.EmailAuthProvider.credential(u.email, pass));
+      else await A.reauthenticateWithPopup(u, new A.GoogleAuthProvider());
+      const id = u.uid, safe = p => p.catch(() => {});
+      const me = await F.getDoc(F.doc(db, 'users', id)).catch(() => null);
+      const name = me && me.exists() ? me.data().username : '';
+      const ch = await F.getDocs(F.query(F.collection(db, 'chats'), F.where('members', 'array-contains', id))).catch(() => ({ docs: [] }));
+      for (const c of ch.docs) {
+        const ms = await F.getDocs(F.query(F.collection(db, 'chats', c.id, 'messages'), F.where('from', '==', id))).catch(() => ({ docs: [] }));
+        for (const m of ms.docs) await safe(F.deleteDoc(m.ref));
+        const d = c.data();
+        if (d.type === 'group' && d.admin !== id) await safe(F.updateDoc(c.ref, { members: d.members.filter(x => x !== id), updatedAt: Date.now() }));
+        else if (d.type === 'group' || d.type === 'dm') await safe(F.deleteDoc(c.ref));
+      }
+      const fr = await F.getDocs(F.query(F.collection(db, 'friendships'), F.where('members', 'array-contains', id))).catch(() => ({ docs: [] }));
+      for (const f of fr.docs) await safe(F.deleteDoc(f.ref));
+      await safe(F.deleteDoc(F.doc(db, 'users', id, 'private', 'data')));
+      await safe(F.deleteDoc(F.doc(db, 'users', id)));
+      if (name) await safe(F.deleteDoc(F.doc(db, 'usernames', name)));
+      await A.deleteUser(u);
+    };
+
+    /* لوحة الأدمن: البلاغات */
+    Cloud.isAdmin = () => !!uid() && uid() === cfg.adminUid;
+    Cloud.reports = async () => {
+      const s = await F.getDocs(F.query(F.collection(db, 'reports'), F.orderBy('at', 'desc'), F.limit(40)));
+      return s.docs.map(d => ({ id: d.id, ...d.data() }));
+    };
+    Cloud.reportMessage = async r => {
+      if (!r.messageId || String(r.chatId).startsWith('user:')) return null;
+      const s = await F.getDoc(F.doc(db, 'chats', r.chatId, 'messages', r.messageId));
+      return s.exists() ? s.data() : null;
+    };
+    Cloud.adminDeleteMessage = (chatId, mid) => F.deleteDoc(F.doc(db, 'chats', chatId, 'messages', mid));
+    Cloud.ban = id => F.setDoc(F.doc(db, 'banned', id), { at: Date.now() });
+    Cloud.dismissReport = id => F.deleteDoc(F.doc(db, 'reports', id));
 
     /* الترتيب: أعلى 10 فقط، وترتيبي بعدّ المتقدمين عليّ */
     Cloud.top10 = async () => {

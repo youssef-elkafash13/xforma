@@ -57,3 +57,10 @@ docs/app/
 ```
 
 الملفات تتحمّل بهذا الترتيب بالظبط (من فوق لتحت). مثال: لتغيير شكل الجسم افتح `drawings.js`، ولإضافة تمرين افتح `data.js`.
+
+## ملفات جديدة
+- `docs/privacy.html`: سياسة الخصوصية (رابطها: https://youssef-elkafash13.github.io/xforma/privacy.html).
+- حذف الحساب: الملف الشخصي ← بياناتي ← حذف حسابي نهائيًا (`Cloud.deleteAccount` في cloud.js).
+- لوحة البلاغات للأدمن: الملف الشخصي ← البلاغات (تظهر لحساب الأدمن فقط).
+- الإشعارات المحلية: قسم `Notif` في boot.js، والأذونات تُحقن في `.github/workflows/build-apk.yml`.
+- التوقيع الثابت للـ APK: يحتاج السرّين `KEYSTORE_B64` و `KEYSTORE_PASS` في GitHub Secrets.

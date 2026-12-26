@@ -81,15 +81,21 @@ service cloud.firestore {
           && request.resource.data.from == me()
           && request.resource.data.text is string
           && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 500
-          && (isAdmin() || canTalk());
-        allow delete: if signedIn() && (resource.data.from == me() || chat().admin == me() || me() in chat().mods);
+          && (isAdmin() || (canTalk() && !exists(/databases/$(db)/documents/banned/$(me()))));
+        allow delete: if signedIn() && (resource.data.from == me() || chat().admin == me() || me() in chat().mods || isAdmin());
       }
     }
 
     // البلاغات: الإضافة للجميع، والقراءة لك أنت فقط
     match /reports/{id} {
       allow create: if signedIn() && request.resource.data.by == me();
-      allow read: if isAdmin();
+      allow read, delete: if isAdmin();
+    }
+
+    // المحظورون: الأدمن فقط يكتب، وكل مستخدم يقرأ حالته
+    match /banned/{id} {
+      allow read: if signedIn() && (me() == id || isAdmin());
+      allow write: if isAdmin();
     }
   }
 }
