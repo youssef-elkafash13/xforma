@@ -80,13 +80,13 @@ nav button.on svg{animation:pop .45s}
    ============================================================== */
 
 #splash{background:#12362F;color:#F7F3EC;z-index:40;font-family:Outfit,sans-serif}
-#splash{transition:opacity .5s ease}
-#splash .a1,#splash .a2{transform-origin:110px 118px;animation:open 1s .2s cubic-bezier(.65,0,.25,1) both;will-change:transform}
-#splash .a1{--r:41.6deg}#splash .a2{--r:-41.6deg}
-#splash .h{animation:hop .95s 1.25s both;will-change:transform}
-#splash .n{animation:rise .6s 2.3s both}#splash .n2{animation:rise .6s 2.65s both}#splash .b{animation:rise .6s 3s both}
-@keyframes open{from{transform:rotate(var(--r))}to{transform:none}}
-@keyframes hop{0%{opacity:0;transform:translateY(-80px);animation-timing-function:cubic-bezier(.5,0,1,.6)}10%{opacity:1}46%{transform:translateY(0);animation-timing-function:cubic-bezier(0,.4,.5,1)}64%{transform:translateY(-16px);animation-timing-function:cubic-bezier(.5,0,1,.6)}80%{transform:translateY(0);animation-timing-function:cubic-bezier(0,.4,.5,1)}90%{transform:translateY(-4px);animation-timing-function:ease-in}100%{transform:none}}
+#splash{transition:opacity .35s ease}
+#splash .a1,#splash .a2{stroke-dasharray:1;animation:xdraw .5s cubic-bezier(.4,0,.2,1) both}
+#splash .a2{animation-delay:.18s}
+#splash .h{animation:drop .5s .55s cubic-bezier(.2,.8,.25,1) both}
+#splash .n{animation:rise .45s .9s both}#splash .n2{animation:rise .45s 1.05s both}#splash .b{animation:rise .45s 1.2s both}
+@keyframes xdraw{from{stroke-dashoffset:1;opacity:0}2%{opacity:1}to{stroke-dashoffset:0;opacity:1}}
+@keyframes drop{from{transform:translateY(-16px);opacity:0}to{transform:none;opacity:1}}
 
 /* ==============================================================
    5. خريطة الجسم والعضلات والأعصاب

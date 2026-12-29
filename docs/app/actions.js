@@ -24,15 +24,19 @@ function splash(){
  el.innerHTML=`<div style="direction:ltr">${logo(210,'#7FD6B3','#12362F')}<div class="n" style="font-size:50px;font-weight:300;letter-spacing:6px"><b style="color:#7FD6B3">X</b>FORMA</div><div class="n2">${t('متابعة التمارين والجيم','Workout & Gym Tracker')}</div><div class="b" style="margin-top:44px;font-weight:300;letter-spacing:2px">Designed by Youssef Kafash</div></div>`;
  $('#app').appendChild(el);
  const ready=prepare();                       /* نجهّز حالة الحساب أثناء الحركة */
- setTimeout(thud,1660);
- setTimeout(()=>ready.then(()=>{step();el.style.opacity=0;setTimeout(()=>el.remove(),500)}),4000)}
+ setTimeout(thud,880);
+ setTimeout(()=>ready.then(()=>{step();el.style.opacity=0;setTimeout(()=>el.remove(),350)}),2100)}
 const cloudOn=()=>!!(window.Cloud&&Cloud.ready);
 const cloudWait=()=>window.cloudDone?Promise.resolve():new Promise(r=>{document.addEventListener('cloud-ready',r,{once:true});setTimeout(r,7000)});
 function step(){if(S.in&&cloudOn())startCloud();if(!S.in)auth('login');else if(!S.onboard)ask(0);else{layer('');render(1)}}
+/* يمسح بيانات التقدم فقط ويُبقي الحساب والإعدادات */
+function wipe(){Object.assign(S,{logs:{},frozen:[],rlog:[],pr:{},w:{},hist:{},meas:[],swaps:{},hidden:[],rest:{},points:0,streakNow:0})}
+/* تنظيف لمرة واحدة: بيانات تجريبية قديمة (أيام تمرين بخمسة تمارين وبنمط مدة ثابت) كانت تُنشأ في نسخ سابقة */
+function cleanDemo(){if(S.clean1)return;S.clean1=1;const v=Object.values(S.logs||{}).filter(x=>x&&x.ex===5&&x.min>=45&&x.min<=74);if(v.length>=5||(Object.keys(S.logs||{}).length>=10&&v.length>=8)){wipe()}}
 function mergeCustom(){(S.custom||[]).forEach(c=>{if(!EX.some(e=>e.id===c.id))EX.push(c)})}
 function prepare(){return cloudWait().then(async()=>{if(cloudOn()){await Cloud.whenAuth();if(!Cloud.user)S.in=false;else{S.in=true;await syncIn()}}}).catch(()=>{})}
 function next(){prepare().then(step)}
-async function syncIn(){try{const p=await Cloud.profile();if(!p){return claimAsk()}S.name=p.name||S.name;S.user=p.username||S.user;const d=await Cloud.pull();if(d){Object.assign(S,d);S.onboard=true;mergeCustom()}save()}catch(e){}}
+async function syncIn(){try{const p=await Cloud.profile();if(!p){return claimAsk()}S.name=p.name||S.name;S.user=p.username||S.user;const d=await Cloud.pull();if(d){S.clean1=0;Object.assign(S,d);S.onboard=true;cleanDemo();mergeCustom()}save()}catch(e){}}
 function claimAsk(){return new Promise(res=>{sheet(`<h1>${t('أكمل بياناتك','Finish your profile')}</h1><input id="c_name" maxlength="30" placeholder="${t('الاسم','Name')}" aria-label="name"><input id="c_user" dir="ltr" maxlength="20" placeholder="${t('اسم المستخدم (حروف إنجليزية وأرقام)','username (a-z, 0-9, _ .)')}" aria-label="username"><button class="pri wide" id="c_go">${t('حفظ','Save')}</button>`);$('#c_go').onclick=async()=>{const n=$('#c_name').value.trim(),u=$('#c_user').value.trim().toLowerCase();if(rude(n)||rude(u))return toast(t('الاسم يحتوي على لفظ غير مسموح','That name isn’t allowed'));try{await Cloud.claimProfile({name:n,user:u,age:S.age});S.name=n;S.user=u;save();layer('');res()}catch(e){toast(cerr(e))}}})}
 const cerr=e=>({'username-taken':t('اسم المستخدم هذا مستخدم بالفعل','That username is taken'),'bad-username':t('اسم المستخدم: من 3 إلى 20 حرفًا إنجليزيًا أو رقمًا','Username: 3 to 20 letters or digits'),'auth/email-already-in-use':t('هذا البريد مسجّل مسبقًا','Email already registered'),'auth/invalid-credential':t('البريد أو كلمة المرور غير صحيحة','Wrong email or password'),'auth/weak-password':t('كلمة المرور قصيرة (6 أحرف على الأقل)','Password too short (min 6)'),'auth/invalid-email':t('البريد الإلكتروني غير صحيح','Invalid email'),'auth/popup-blocked':t('تعذّر فتح نافذة جوجل','Google window was blocked'),'auth/network-request-failed':t('لا يوجد اتصال بالإنترنت','No internet connection')}[e&&e.code]||t('حدث خطأ، حاول مجددًا','Something went wrong, try again'));
 function auth(mode){const nw=mode==='new';layer(`${logo(110,'var(--ink)','var(--bg)')}<h1>${nw?t('إنشاء حساب','Create account'):t('تسجيل الدخول','Log in')}</h1>${cloudOn()?`<div class="mut">${t('كلمة المرور خاصة بالتطبيق (6 أحرف على الأقل) وليست كلمة مرور جيميل.','App password (min 6 characters), not your Gmail password.')}</div>`:`<div class="mut">${t('نسخة تجريبية: لا تُرسل أي بيانات، فلا تكتب كلمة مرور حقيقية.','Prototype: nothing is sent. Don’t type a real password.')}</div>`}
@@ -72,7 +76,9 @@ qstep:v=>{const q=$('#q');q.value=+q.value+ +v;q.dispatchEvent(new Event('input'
 qnext:v=>{if(+v<2)ask(+v+1);else{S.onboard=true;save();sheet(`<h1>${t('قبل أن تبدأ','Before you start')}</h1><div class="card">${t('النصائح والبرامج في XForma عامة وللتوعية. إن كان لديك مرض أو إصابة، أو في حالة الحمل، فاستشر الطبيب قبل التمرن. وتوقّف عند الشعور بألم حاد أو دوار.','XForma’s tips and programs are general guidance. If you have a medical condition, injury or are pregnant, ask a doctor first. Stop if you feel sharp pain or dizziness.')}</div><button class="pri wide" data-a="disc">${t('حسنًا، فهمت','Got it')}</button>`)}},
 disc:()=>{layer('');render(1)},
 export:()=>{const x=JSON.stringify({logs:S.logs,pr:S.pr,meas:S.meas},null,1);(navigator.clipboard?navigator.clipboard.writeText(x):Promise.reject()).then(()=>toast(t('تم نسخ بياناتك','Data copied')),()=>toast(t('النسخ غير متاح هنا','Copy unavailable')))},
-freeze:v=>{S.frozen.push(v);save();render();toast(t('تمت استعادة الستريك','Streak restored'))},
+freeze:()=>{if(freezes()<=0)return;missed().forEach(k=>S.frozen.push(k));(S.rlog=S.rlog||[]).push(key(today()));save();render();toast(t('تمت استعادة الستريك كاملًا','Whole streak restored'))},
+wipeq:()=>sheet(`<h1>${t('هل أنت متأكد؟','Are you sure?')}</h1><div class="card">${t('سيتم حذف جميع بياناتك: سجل التمارين والأرقام القياسية والقياسات والستريك والنقاط. لا يمكن استعادتها بعد الحذف. حسابك وأصدقاؤك يبقون كما هم.','All your data will be deleted: workout log, records, measurements, streak and points. It cannot be recovered. Your account and friends stay.')}</div><button class="pri wide" style="background:#e5484d;color:#fff" data-a="wipego">${t('نعم، احذف جميع بياناتي','Yes, delete all my data')}</button><button class="wide" data-a="disc">${t('إلغاء','Cancel')}</button>`),
+wipego:()=>{wipe();S.clean1=1;save();layer('');render(1);toast(t('بدأت من جديد','Fresh start'))},
 day:v=>{const l=S.logs[v];toast(l?`${v}: ${l.min} ${t('دقيقة','min')}، ${l.ex} ${t('تمارين','exercises')}`:v+': '+t('لا يوجد تمرين','no workout'))},
 logask:()=>sheet(`<h1>${t('كم مدة تمرينك؟','How long did you train?')}</h1><input id="mins" inputmode="numeric" value="60" aria-label="minutes"><button class="pri wide" data-a="log">${t('سجّل','Log it')}</button><button class="wide" data-a="close">${t('إلغاء','Cancel')}</button>`),
 log:()=>{const m=Math.min(600,parseInt($('#mins').value)||0);if(!m)return toast(t('أدخل المدة بالدقائق','Enter minutes'));logDay(m,0);layer('');render(1)},
@@ -114,5 +120,6 @@ flip:v=>{S[v]=!S[v];if(S[v]&&(v==='notif'||v==='nightly')&&window.Notif)Notif.as
 gsign:async()=>{if(!cloudOn()){S.in=true;save();return next()}try{await Cloud.google();S.in=true;save();layer('');next()}catch(e){toast(cerr(e))}},
 forgot:async()=>{const m=($('#a_mail')||{}).value;if(!m||!m.trim())return toast(t('اكتب بريدك أولًا','Enter your email first'));try{await Cloud.reset(m.trim());toast(t('أرسلنا رابط الاستعادة إلى بريدك','Reset link sent'))}catch(e){toast(cerr(e))}},
 logout:()=>{if(cloudOn())Cloud.signOut();S.in=false;tab='home';save();auth('login')},
-reset:()=>{const l=S.lang;S=fresh();S.lang=l;save();tab='home';sub=null;auth('login')}
+resetq:()=>sheet(`<h1>${t('هل أنت متأكد؟','Are you sure?')}</h1><div class="card">${t('سيتم مسح جميع بيانات هذا الجهاز وتسجيل خروجك. لا يمكن استعادة ما لم يكن محفوظًا في حسابك.','All data on this device will be cleared and you will be logged out. Anything not saved to your account cannot be recovered.')}</div><button class="pri wide" style="background:#e5484d;color:#fff" data-a="reset">${t('نعم، امسح','Yes, clear')}</button><button class="wide" data-a="disc">${t('إلغاء','Cancel')}</button>`),
+reset:()=>{layer('');const l=S.lang;S=fresh();S.lang=l;save();tab='home';sub=null;auth('login')}
 };

@@ -93,6 +93,6 @@ addEventListener('change',e=>{const {id,value}=e.target;
   if(id==='days')S.days=+value;else if(id==='rsec'){const n=parseInt(value);if(n>=15&&n<=600)S.rest[S.goal]=n}else S[id]=value;
   save();render()}});
 if("serviceWorker" in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register("sw.js").catch(()=>{});
-mergeCustom();initBack();
+cleanDemo();mergeCustom();initBack();
 applyLook();splash();
 setTimeout(Notif.sync,6000);setTimeout(checkUpdate,9000);

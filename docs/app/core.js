@@ -21,7 +21,7 @@ const rootTheme=document.documentElement.getAttribute('data-theme');
 function fresh(){
  return{lang:'ar',theme:'system',in:false,onboard:false,name:'',user:'',age:22,weight:75,height:175,goal:'muscle',days:4,level:'beg',fat:'',smm:'',logs:{},frozen:[],rest:{},hidden:[],swaps:{},w:{},pr:{},
  meas:[],
- arch:[],priv:{strangers:false,streak:true,days:true,weight:false,meas:false,board:true},unit:'kg',hist:{},custom:[],csex:'m',cact:'1.55',notif:false,time:'18:00',before:30,nightly:true,friends:[],groups:[],chats:{}}
+ arch:[],priv:{strangers:false,streak:true,days:true,weight:false,meas:false,board:true},rlog:[],unit:'kg',hist:{},custom:[],csex:'m',cact:'1.55',notif:false,time:'18:00',before:30,nightly:true,friends:[],groups:[],chats:{}}
 }
 let S=fresh();
 try{const s=JSON.parse(localStorage.getItem('xforma2'));if(s)S={...S,...s}}catch(e){}
@@ -44,7 +44,7 @@ function party(){for(let i=0;i<36;i++){const c=document.createElement('i');c.cla
    ============================================================== */
 
 /* logo */
-const logo=(s,c,bg)=>{const A='M48 48L172 188',B='M172 48L48 188';return `<svg width="${s}" height="${s}" viewBox="0 0 220 220" aria-hidden="true"><g fill="none" stroke-linecap="round"><path class="a1" d="${A}" stroke="${c}" stroke-width="34"/><path class="a2" d="${B}" stroke="${c}" stroke-width="34"/><path class="a1" d="${A}" stroke="${bg}" stroke-width="22"/><path class="a2" d="${B}" stroke="${bg}" stroke-width="22"/></g><circle class="h" cx="110" cy="34" r="17" fill="none" stroke="#FFAE8A" stroke-width="7"/></svg>`}
+const logo=(s,c,bg)=>{const A='M48 48L172 188',B='M172 48L48 188';return `<svg width="${s}" height="${s}" viewBox="0 0 220 220" aria-hidden="true"><g fill="none" stroke-linecap="round"><path class="a1" pathLength="1" d="${A}" stroke="${c}" stroke-width="34"/><path class="a2" pathLength="1" d="${B}" stroke="${c}" stroke-width="34"/><path class="a1" pathLength="1" d="${A}" stroke="${bg}" stroke-width="22"/><path class="a2" pathLength="1" d="${B}" stroke="${bg}" stroke-width="22"/></g><circle class="h" cx="110" cy="34" r="17" fill="none" stroke="#FFAE8A" stroke-width="7"/></svg>`}
 
 const WU=()=>S.unit==='lb'?'lb':'kg';
 const wd=kg=>S.unit==='lb'?Math.round(kg*2.20462*2)/2:kg;

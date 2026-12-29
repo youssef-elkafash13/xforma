@@ -50,7 +50,7 @@ if (OK) {
       timer = setTimeout(() => {
         const k = Object.keys(S.logs || {});
         F.setDoc(F.doc(db, 'users', uid()), { name: S.name || S.user, username: S.user, age: +S.age || 18, points: S.points || 0, streak: S.streakNow || 0, trainDays: k.length, showStreak: !!S.priv.streak, showDays: !!S.priv.days, showBoard: !!S.priv.board, allowStrangers: +S.age >= 18 && !!S.priv.strangers, updatedAt: Date.now() }).catch(() => {});
-        F.setDoc(F.doc(db, 'users', uid(), 'private', 'data'), { json: JSON.stringify({ weight: S.weight, height: S.height, goal: S.goal, days: S.days, level: S.level, logs: S.logs, frozen: S.frozen, pr: S.pr, w: S.w, meas: S.meas, swaps: S.swaps, hidden: S.hidden, rest: S.rest, fat: S.fat, smm: S.smm, hist: S.hist, unit: S.unit, custom: S.custom, csex: S.csex, cact: S.cact }) }).catch(() => {});
+        F.setDoc(F.doc(db, 'users', uid(), 'private', 'data'), { json: JSON.stringify({ weight: S.weight, height: S.height, goal: S.goal, days: S.days, level: S.level, logs: S.logs, frozen: S.frozen, pr: S.pr, w: S.w, meas: S.meas, swaps: S.swaps, hidden: S.hidden, rest: S.rest, fat: S.fat, smm: S.smm, hist: S.hist, clean1: S.clean1, rlog: S.rlog, unit: S.unit, custom: S.custom, csex: S.csex, cact: S.cact }) }).catch(() => {});
       }, 3000);
     };
     Cloud.pull = async () => {
